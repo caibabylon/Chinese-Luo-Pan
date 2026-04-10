@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    
+    <!-- PWA Meta Tags -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="风水罗盘">
+    <meta name="application-name" content="风水罗盘">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="theme-color" content="#1a0f0a">
+    <meta name="msapplication-TileColor" content="#1a0f0a">
+    
+    <title>风水罗盘</title>
+    
+    <!-- PWA Manifest -->
+    <link rel="manifest" href="data:application/json;base64,eyJuYW1lIjoi6aac5L2g5Y2r5b6uIiwic2hvcnRfbmFtZSI6IumAeiIsImRlc2NyaXB0aW9uIjoi55+t5L2g5Y2r5b6uIOWdl+WjsCJ0aGVtZV9jb2xvciI6IiMxYTBmMGEiLCJiYWNrZ3JvdW5kX2NvbG9yIjoiIzFhMGYwYSIsImRpc3BsYXkiOiJzdGFuZGFsb25lIiIib2RlX2xhbmd1YWdlIjoiemgtQ04iLCJpY29ucyI6W3sic3JjIjoiZGF0YTppbWFnZS9zdmcreG1sLCUzQ3N2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHZpZXdCb3g9JzAgMCAxMDAgMTAwJyUzRSUzQ3JlY3Qgd2lkdGg9JzEwMCcgaGVpZ2h0PScxMDAnIGZpbGw9JyUyM2ZmZmZmZicvJTIwJTNFI CUzQ3RleHQgeD0nNTAnIHk9JzY1JyBkb21pbmFudC1iYXNlbGluZT0ndGV4dC1taWRkbGUnIHRleHQtYW5jaG9yPSdtaWRkbGUnIGZvbnQtZmFtaWx5PSdTZXJpZicgZm9udC1zaXplPSc2MCcgZmlsbD0nJTIzZDRhZjM3JyUzRUNPTE9TJTNFJTNDL3RleHQlM0UlM0NyZWN0IHg9JzUwJyB5PScyNScgd2lkdGg9JzU1JyBoZWlnaHQ9JzM1JyByeD0nMTgnIHJ5PScxOCcgZmlsbD0nbm9uZScgc3Ryb2tlPSclMjNkNGFmMzcnIHN0cm9rZS13aWR0aD0nMycvJTIwJTNFJTNDL3N2ZyUzRSIsInNpemVzIjoiMTkyeDE5MiIsInR5cGUiOiJpbWFnZS9zdmcreG1sIn1dLCJzdGFydF91cmwiOiIuIiwiZGlzcGxheSI6InN0YW5kYWxvbmUiLCJpbnN0YWxsZWRfdG8iOiJzdGFuZGFsb25lIn0=">
+    
+    <!-- Icons -->
+    <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'><rect width='180' height='180' fill='%231a0f0a' rx='20'/><circle cx='90' cy='90' r='70' fill='none' stroke='%23d4af37' stroke-width='4'/><circle cx='90' cy='90' r='45' fill='none' stroke='%23d4af37' stroke-width='2'/><text x='90' y='115' text-anchor='middle' font-size='50' fill='%23d4af37'>🧭</text></svg>">
+    
+    <link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@400;700&display=swap" rel="stylesheet">
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            height: 100%;
+            overflow: hidden;
+            touch-action: none;
+        }
+
+        body {
+            background: linear-gradient(135deg, #1a0f0a 0%, #2d1810 50%, #1a0f0a 100%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Noto Serif SC', serif;
+            position: relative;
+            padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+        }
+
+        body::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-image: 
+                radial-gradient(circle at 20% 80%, rgba(212, 175, 55, 0.03) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(212, 175, 55, 0.03) 0%, transparent 50%);
+            pointer-events: none;
+        }
+
+        .title {
+            font-family: 'Ma Shan Zheng', cursive;
+            font-size: 2.2rem;
+            color: #d4af37;
+            text-shadow: 0 0 20px rgba(212, 175, 55, 0.5);
+            margin-bottom: 1rem;
+            letter-spacing: 0.3rem;
+            position: relative;
+            z-index: 10;
+        }
+
+        .compass-container {
+            position: relative;
+            width: min(85vw, 85vh, 400px);
+            height: min(85vw, 85vh, 400px);
+            z-index: 10;
+        }
+
+        #compassCanvas {
+            width: 100%;
+            height: 100%;
+            cursor: grab;
+            filter: drop-shadow(0 10px 30px rgba(0, 0, 0, 0.5));
+        }
+
+        #compassCanvas:active {
+            cursor: grabbing;
+        }
+
+        .info-panel {
+            position: relative;
+            margin-top: 1.5rem;
+            background: linear-gradient(145deg, rgba(45, 24, 16, 0.95), rgba(26, 15, 10, 0.95));
+            border: 2px solid #d4af37;
+            border-radius: 12px;
+            padding: 1rem 2rem;
+            text-align: center;
+            z-index: 20;
+            box-shadow: 
+                0 0 20px rgba(212, 175, 55, 0.2),
+                inset 0 0 30px rgba(0, 0, 0, 0.3);
+        }
+
+        .info-panel::before {
+            content: '';
+            position: absolute;
+            top: -1px;
+            left: 20%;
+            right: 20%;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, #d4af37, transparent);
+        }
+
+        .direction {
+            font-family: 'Ma Shan Zheng', cursive;
+            font-size: 2rem;
+            color: #d4af37;
+            margin-bottom: 0.3rem;
+            text-shadow: 0 0 10px rgba(212, 175, 55, 0.5);
+        }
+
+        .degree {
+            font-size: 1rem;
+            color: #c9b896;
+            letter-spacing: 0.2rem;
+        }
+
+        .shan-info {
+            font-size: 0.9rem;
+            color: #8b7355;
+            margin-top: 0.5rem;
+        }
+
+        .instructions {
+            position: fixed;
+            bottom: max(20px, env(safe-area-inset-bottom));
+            left: 50%;
+            transform: translateX(-50%);
+            color: #8b7355;
+            font-size: 0.8rem;
+            text-align: center;
+            z-index: 10;
+            opacity: 0.7;
+        }
+
+        /* Install prompt */
+        .install-btn {
+            position: fixed;
+            top: max(20px, env(safe-area-inset-top));
+            right: 20px;
+            background: linear-gradient(145deg, #d4af37, #8b7355);
+            color: #1a0f0a;
+            border: none;
+            padding: 0.6rem 1rem;
+            border-radius: 25px;
+            font-size: 0.85rem;
+            font-weight: bold;
+            cursor: pointer;
+            z-index: 100;
+            box-shadow: 0 4px 15px rgba(212, 175, 55, 0.3);
+            display: none;
+        }
+
+        .install-btn.show {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Compass needle animation */
+        .needle-indicator {
+            position: absolute;
+            top: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            height: 0;
+            border-left: 8px solid transparent;
+            border-right: 8px solid transparent;
+            border-top: 12px solid #d4af37;
+            z-index: 15;
+            filter: drop-shadow(0 2px 4px rgba(0,0,0,0.5));
+        }
+
+        /* Loading screen */
+        .loading {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: #1a0f0a;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+            transition: opacity 0.5s ease;
+        }
+
+        .loading.hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .loading-text {
+            font-family: 'Ma Shan Zheng', cursive;
+            font-size: 2rem;
+            color: #d4af37;
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 0.5; }
+            50% { opacity: 1; }
+        }
+
+        @media (max-width: 400px) {
+            .title { font-size: 1.8rem; }
+            .direction { font-size: 1.6rem; }
+            .info-panel { padding: 0.8rem 1.5rem; }
+        }
+    </style>
+</head>
+<body>
+    <div class="loading" id="loading">
+        <div class="loading-text">罗盘加载中...</div>
+    </div>
+
+    <button class="install-btn" id="installBtn" onclick="installPWA()">📱 安装到桌面</button>
+
+    <h1 class="title">风水罗盘</h1>
+
+    <div class="compass-container">
+        <div class="needle-indicator"></div>
+        <canvas id="compassCanvas" width="800" height="800"></canvas>
+    </div>
+
+    <div class="info-panel">
+        <div class="direction" id="directionText">正南</div>
+        <div class="degree" id="degreeText">方位角: 180°</div>
+        <div class="shan-info" id="shanInfo">午 · 离卦 · 火</div>
+    </div>
+
+    <p class="instructions">拖拽罗盘旋转查看方位</p>
+
+    <script>
+        const canvas = document.getElementById('compassCanvas');
+        const ctx = canvas.getContext('2d');
+        const directionText = document.getElementById('directionText');
+        const degreeText = document.getElementById('degreeText');
+        const shanInfo = document.getElementById('shanInfo');
+        const loading = document.getElementById('loading');
+        const installBtn = document.getElementById('installBtn');
+
+        let rotation = 0;
+        let isDragging = false;
+        let lastAngle = 0;
+
+        const COLORS = {
+            gold: '#d4af37',
+            goldLight: '#f0d78c',
+            goldDark: '#8b7355',
+            red: '#c41e3a',
+            black: '#1a0f0a',
+            wood: '#5c4033',
+            bg: '#2d1810'
+        };
+
+        const BAGUA = [
+            { symbol: '☰', name: '乾', pinyin: 'Qián', meaning: '天', element: '金' },
+            { symbol: '☱', name: '兑', pinyin: 'Duì', meaning: '泽', element: '金' },
+            { symbol: '☲', name: '离', pinyin: 'Lí', meaning: '火', element: '火' },
+            { symbol: '☳', name: '震', pinyin: 'Zhèn', meaning: '雷', element: '木' },
+            { symbol: '☴', name: '巽', pinyin: 'Xùn', meaning: '风', element: '木' },
+            { symbol: '☵', name: '坎', pinyin: 'Kǎn', meaning: '水', element: '水' },
+            { symbol: '☶', name: '艮', pinyin: 'Gèn', meaning: '山', element: '土' },
+            { symbol: '☷', name: '坤', pinyin: 'Kūn', meaning: '地', element: '土' }
+        ];
+
+        const SHAN24 = [
+            { name: '壬', angle: 0, stem: '阳水' },
+            { name: '子', angle: 7.5, branch: '阳水' },
+            { name: '癸', angle: 15, stem: '阴水' },
+            { name: '丑', angle: 22.5, branch: '阴土' },
+            { name: '艮', angle: 30, direction: '东北' },
+            { name: '寅', angle: 37.5, branch: '阳木' },
+            { name: '甲', angle: 45, stem: '阳木' },
+            { name: '卯', angle: 52.5, branch: '阴木' },
+            { name: '乙', angle: 60, stem: '阴木' },
+            { name: '辰', angle: 67.5, branch: '阳土' },
+            { name: '巽', angle: 75, direction: '东南' },
+            { name: '巳', angle: 82.5, branch: '阴火' },
+            { name: '丙', angle: 90, stem: '阳火' },
+            { name: '午', angle: 97.5, branch: '阳火' },
+            { name: '丁', angle: 105, stem: '阴火' },
+            { name: '未', angle: 112.5, branch: '阴土' },
+            { name: '坤', angle: 120, direction: '西南' },
+            { name: '申', angle: 127.5, branch: '阳金' },
+            { name: '庚', angle: 135, stem: '阳金' },
+            { name: '酉', angle: 142.5, branch: '阴金' },
+            { name: '辛', angle: 150, stem: '阴金' },
+            { name: '戌', angle: 157.5, branch: '阳土' },
+            { name: '乾', angle: 165, direction: '西北' },
+            { name: '亥', angle: 172.5, branch: '阴水' }
+        ];
+
+        const DIRECTIONS = {
+            0: '正北', 22.5: '北偏东北', 45: '东北', 67.5: '东偏东北',
+            90: '正东', 112.5: '东偏东南', 135: '东南', 157.5: '南偏东南',
+            180: '正南', 202.5: '南偏西南', 225: '西南', 247.5: '西偏西南',
+            270: '正西', 292.5: '西偏西北', 315: '西北', 337.5: '北偏西北'
+        };
+
+        function draw() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctx.save();
+            ctx.translate(canvas.width / 2, canvas.height / 2);
+            ctx.rotate(rotation);
+
+            drawOuterRing();
+            draw24ShanRing();
+            drawBaguaRing();
+            drawTianChi();
+            drawCardinalMarkers();
+
+            ctx.restore();
+        }
+
+        function drawOuterRing() {
+            const dZi = [0, 30, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330];
+            const dzNames = ['子', '丑', '寅', '卯', '辰', '巳', '午', '未', '申', '酉', '戌', '亥'];
+            
+            ctx.beginPath();
+            ctx.arc(0, 0, 380, 0, Math.PI * 2);
+            ctx.fillStyle = COLORS.bg;
+            ctx.fill();
+            ctx.strokeStyle = COLORS.gold;
+            ctx.lineWidth = 3;
+            ctx.stroke();
+
+            for (let i = 0; i < 12; i++) {
+                const angle = (dZi[i] - 90) * Math.PI / 180;
+                const x = Math.cos(angle) * 365;
+                const y = Math.sin(angle) * 365;
+                
+                ctx.save();
+                ctx.translate(x, y);
+                ctx.rotate(angle + Math.PI / 2);
+                
+                ctx.font = 'bold 22px "Noto Serif SC"';
+                ctx.fillStyle = COLORS.gold;
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(dzNames[i], 0, 0);
+                ctx.restore();
+            }
+
+            for (let i = 0; i < 360; i += 3) {
+                const angle = (i - 90) * Math.PI / 180;
+                const len = i % 30 === 0 ? 12 : (i % 15 === 0 ? 8 : 4);
+                
+                ctx.beginPath();
+                ctx.moveTo(Math.cos(angle) * (380 - len), Math.sin(angle) * (380 - len));
+                ctx.lineTo(Math.cos(angle) * 380, Math.sin(angle) * 380);
+                ctx.strokeStyle = COLORS.goldDark;
+                ctx.lineWidth = i % 30 === 0 ? 2 : 1;
+                ctx.stroke();
+            }
+        }
+
+        function draw24ShanRing() {
+            ctx.beginPath();
+            ctx.arc(0, 0, 300, 0, Math.PI * 2);
+            ctx.fillStyle = COLORS.black;
+            ctx.fill();
+            ctx.strokeStyle = COLORS.gold;
+            ctx.lineWidth = 2;
+            ctx.stroke();
+
+            for (let i = 0; i < 24; i++) {
+                const angle = (i * 15 - 90) * Math.PI / 180;
+                const x = Math.cos(angle) * 325;
+                const y = Math.sin(angle) * 325;
+                
+                ctx.save();
+                ctx.translate(x, y);
+                ctx.rotate(angle + Math.PI / 2);
+                
+                if (['壬', '甲', '丙', '庚'].includes(SHAN24[i].name)) {
+                    ctx.fillStyle = COLORS.red;
+                } else {
+                    ctx.fillStyle = COLORS.gold;
+                }
+                
+                ctx.font = 'bold 16px "Noto Serif SC"';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(SHAN24[i].name, 0, 0);
+                ctx.restore();
+            }
+        }
+
+        function drawBaguaRing() {
+            ctx.beginPath();
+            ctx.arc(0, 0, 240, 0, Math.PI * 2);
+            ctx.fillStyle = COLORS.wood;
+            ctx.fill();
+            ctx.strokeStyle = COLORS.gold;
+            ctx.lineWidth = 2;
+            ctx.stroke();
+
+            for (let i = 0; i < 8; i++) {
+                const angle = (i * 45 - 90) * Math.PI / 180;
+                const x = Math.cos(angle) * 190;
+                const y = Math.sin(angle) * 190;
+                
+                ctx.save();
+                ctx.translate(x, y);
+                ctx.rotate(angle + Math.PI / 2);
+                
+                ctx.font = 'bold 30px serif';
+                ctx.fillStyle = COLORS.gold;
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(BAGUA[i].symbol, 0, 0);
+                ctx.restore();
+            }
+        }
+
+        function drawTianChi() {
+            const gradient = ctx.createRadialGradient(0, 0, 0, 0, 0, 100);
+            gradient.addColorStop(0, '#1a3a5c');
+            gradient.addColorStop(0.5, '#0d2840');
+            gradient.addColorStop(1, '#061a30');
+            
+            ctx.beginPath();
+            ctx.arc(0, 0, 100, 0, Math.PI * 2);
+            ctx.fillStyle = gradient;
+            ctx.fill();
+            ctx.strokeStyle = COLORS.gold;
+            ctx.lineWidth = 4;
+            ctx.stroke();
+
+            ctx.save();
+            ctx.rotate(Math.PI / 4);
+            
+            ctx.beginPath();
+            ctx.moveTo(0, -65);
+            ctx.quadraticCurveTo(35, -35, 25, 0);
+            ctx.quadraticCurveTo(15, 15, 0, 25);
+            ctx.quadraticCurveTo(-15, 15, -25, 0);
+            ctx.quadraticCurveTo(-35, -35, 0, -65);
+            ctx.fillStyle = COLORS.red;
+            ctx.fill();
+            
+            ctx.beginPath();
+            ctx.moveTo(0, 65);
+            ctx.quadraticCurveTo(-35, 35, -25, 0);
+            ctx.quadraticCurveTo(-15, -15, 0, -25);
+            ctx.quadraticCurveTo(15, -15, 25, 0);
+            ctx.quadraticCurveTo(35, 35, 0, 65);
+            ctx.fillStyle = '#1a1a1a';
+            ctx.fill();
+            
+            ctx.restore();
+
+            ctx.beginPath();
+            ctx.arc(0, 0, 6, 0, Math.PI * 2);
+            ctx.fillStyle = COLORS.gold;
+            ctx.fill();
+
+            ctx.font = 'bold 14px "Noto Serif SC"';
+            ctx.fillStyle = COLORS.goldLight;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('N', 0, -80);
+            ctx.fillText('S', 0, 80);
+        }
+
+        function drawCardinalMarkers() {
+            const directions = [
+                { angle: -90, label: '北', full: '北' },
+                { angle: 0, label: '东', full: '东' },
+                { angle: 90, label: '南', full: '南' },
+                { angle: 180, label: '西', full: '西' }
+            ];
+
+            for (const dir of directions) {
+                const x = Math.cos(dir.angle * Math.PI / 180) * 415;
+                const y = Math.sin(dir.angle * Math.PI / 180) * 415;
+                
+                ctx.save();
+                ctx.translate(x, y);
+                
+                ctx.fillStyle = COLORS.gold;
+                ctx.fillRect(-16, -10, 32, 20);
+                ctx.fillStyle = COLORS.black;
+                ctx.fillRect(-14, -8, 28, 16);
+                
+                ctx.fillStyle = COLORS.gold;
+                ctx.font = 'bold 12px "Noto Serif SC"';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(dir.label, 0, 0);
+                
+                ctx.restore();
+            }
+        }
+
+        function updateInfo() {
+            let degrees = (-rotation * 180 / Math.PI) % 360;
+            if (degrees < 0) degrees += 360;
+            degrees = Math.round(degrees);
+
+            const nearestDirection = Math.round(degrees / 22.5) * 22.5;
+            const directionName = DIRECTIONS[nearestDirection] || DIRECTIONS[Math.round(nearestDirection / 22.5) * 22.5] || '';
+            
+            let currentShan = '';
+            let shanDetail = '';
+            
+            for (let i = 0; i < 24; i++) {
+                let shanAngle = SHAN24[i].angle;
+                if (Math.abs(shanAngle - degrees) < 7.5 || Math.abs(shanAngle - degrees + 360) < 7.5) {
+                    currentShan = SHAN24[i].name;
+                    shanDetail = SHAN24[i].branch || SHAN24[i].stem || SHAN24[i].direction || '';
+                    break;
+                }
+            }
+
+            // Find bagua
+            let baguaName = '';
+            let baguaElement = '';
+            const baguaIndex = Math.round((degrees - 22.5) / 45) % 8;
+            if (baguaIndex >= 0 && baguaIndex < 8) {
+                baguaName = BAGUA[baguaIndex].name;
+                baguaElement = BAGUA[baguaIndex].element;
+            }
+
+            directionText.textContent = currentShan || directionName;
+            degreeText.textContent = `方位角: ${degrees}°`;
+            shanInfo.textContent = `${currentShan || ''} · ${baguaName}卦 · ${baguaElement}`;
+        }
+
+        function getPointerAngle(e) {
+            const rect = canvas.getBoundingClientRect();
+            const scaleX = canvas.width / rect.width;
+            const scaleY = canvas.height / rect.height;
+            const x = (e.clientX - rect.left) * scaleX - canvas.width / 2;
+            const y = (e.clientY - rect.top) * scaleY - canvas.height / 2;
+            return Math.atan2(y, x);
+        }
+
+        canvas.addEventListener('mousedown', (e) => {
+            isDragging = true;
+            lastAngle = getPointerAngle(e);
+        });
+
+        canvas.addEventListener('mousemove', (e) => {
+            if (!isDragging) return;
+            const currentAngle = getPointerAngle(e);
+            rotation += currentAngle - lastAngle;
+            lastAngle = currentAngle;
+            draw();
+            updateInfo();
+        });
+
+        canvas.addEventListener('mouseup', () => isDragging = false);
+        canvas.addEventListener('mouseleave', () => isDragging = false);
+
+        canvas.addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            isDragging = true;
+            lastAngle = getPointerAngle(e.touches[0]);
+        }, { passive: false });
+
+        canvas.addEventListener('touchmove', (e) => {
+            e.preventDefault();
+            if (!isDragging) return;
+            const currentAngle = getPointerAngle(e.touches[0]);
+            rotation += currentAngle - lastAngle;
+            lastAngle = currentAngle;
+            draw();
+            updateInfo();
+        }, { passive: false });
+
+        canvas.addEventListener('touchend', () => isDragging = false);
+
+        canvas.addEventListener('wheel', (e) => {
+            e.preventDefault();
+            rotation += e.deltaY * 0.003;
+            draw();
+            updateInfo();
+        }, { passive: false });
+
+        // PWA Install
+        let deferredPrompt;
+
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+            installBtn.classList.add('show');
+        });
+
+        window.addEventListener('appinstalled', () => {
+            installBtn.classList.remove('show');
+            deferredPrompt = null;
+        });
+
+        function installPWA() {
+            if (deferredPrompt) {
+                deferredPrompt.prompt();
+            }
+        }
+
+        // Initialize
+        setTimeout(() => {
+            loading.classList.add('hidden');
+            draw();
+            updateInfo();
+        }, 800);
+
+        // Service Worker Registration
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('data:text/javascript;base64,' + btoa(`
+                self.addEventListener('install', e => self.skipWaiting());
+                self.addEventListener('activate', e => e.waitUntil(clients.claim()));
+                self.addEventListener('fetch', e => e.respondWith(fetch(e.request).catch(() => caches.match(e.request))));
+            `)).catch(() => {});
+        }
+    </script>
+</body>
+</html>
